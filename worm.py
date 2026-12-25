@@ -52,22 +52,14 @@ def slab(x0, x1, top, bottom=-0.3):
     return (x0, bottom, -HALF_W, x1, top, HALF_W)
 
 
-# Each level asks one question. Boxes are (xmin, ymin, zmin, xmax, ymax, zmax); the course runs
+# One course for now; more levels go in this list. Boxes are (xmin, ymin, zmin, xmax, ymax, zmax); the course runs
 # along +x and the worm starts lying on the ground with its head at x = 0.6.
 # "solution" is what the scripted player does in --verify: a key cycle of (keys held, frames),
 # or a list of (x, cycle) meaning "repeat this cycle while the tail is before x".
 REACH_PULL = [("AW", 45), ("DS", 45)]
 LIFT_REACH_PULL = [("AU", 25), ("AWU", 35), ("AW", 35), ("AWD", 10), ("DS", 50)]
 LEVELS = [
-    dict(name="Crawl", hint="Hold A + W to reach forward. Then hold D + S to pull your tail in.",
-         boxes=[slab(-2, 6, 0.0)], goal=2.0, solution=REACH_PULL),
-    dict(name="Step", hint="A + up lifts your head. Add W to reach over, D to stick it down.",
-         boxes=[slab(-2, 1.4, 0.0), slab(1.4, 6, 0.18)], goal=1.9, solution=LIFT_REACH_PULL),
-    dict(name="Gap", hint="Lie across it like a bridge and keep inching. Never let go with both ends.",
-         boxes=[slab(-2, 1.4, 0.0), slab(1.9, 6, 0.0)], goal=2.1, solution=LIFT_REACH_PULL),
-    dict(name="Squeeze", hint="Too low for you. Stretching makes you thinner.",
-         boxes=[slab(-2, 6, 0.0), (1.4, 0.20, -HALF_W, 2.1, 0.9, HALF_W)], goal=2.3, solution=REACH_PULL),
-    dict(name="The lot", hint="Everything at once.",
+    dict(name="Course", hint="Get your whole body past the green line.",
          boxes=[slab(-2, 1.4, 0.0), slab(1.4, 3.2, 0.18), slab(3.7, 10, 0.18),
                 (5.6, 0.38, -HALF_W, 6.3, 0.9, HALF_W)], goal=6.5,
          solution=[(3.7, LIFT_REACH_PULL), (np.inf, [("", 30)] + REACH_PULL)]),   # letting go flattens the body
@@ -472,11 +464,13 @@ def play(start_level=0, shot=None):
             GL.glDisable(GL.GL_BLEND)
 
         last = li + 1 == len(LEVELS)
-        hud([f"Level {li + 1}/{len(LEVELS)}: {w.level['name']}     {w.level['hint']}",
-             "W/S stretch/contract   up/down bend   A tail sticky   D head sticky   R restart   1-9 level",
+        many = len(LEVELS) > 1
+        hud([(f"Level {li + 1}/{len(LEVELS)}: {w.level['name']}     " if many else "") + w.level["hint"],
+             "W/S stretch/contract   up/down bend   A tail sticky   D head sticky   R restart"
+             + ("   1-9 level" if many else ""),
              f"tail {'STUCK' if w.tail_sticky() else '-----'}   head {'STUCK' if w.head_sticky() else '-----'}"
              f"   {clock.get_fps():.0f} fps",
-             ("!All levels done. Well crawled." if last else "!Level done.  Enter for the next one.") if won else ""])
+             ("!You made it.  R to play again." if last else "!Level done.  Enter for the next one.") if won else ""])
         if shot and (frame == 900 or won):
             px = GL.glReadPixels(0, 0, W, H, GL.GL_RGB, GL.GL_UNSIGNED_BYTE)
             pygame.image.save(pygame.image.fromstring(px, (W, H), "RGB", True), shot)
