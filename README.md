@@ -1,6 +1,6 @@
-# Soft worm
+# Worm
 
-A small game demo where the soft-body physics is the game. You are a soft worm simulated
+A small game demo where the soft-body physics is the game. You are a worm simulated
 with finite elements in [SOFA](https://www.sofa-framework.org/), and you move only by
 using your own body: stretch, contract, bend, and make your head or tail sticky.
 

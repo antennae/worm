@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Soft worm: a SOFA soft-body game prototype.
+"""Worm: a SOFA soft-body game prototype.
 
 You are a soft FEM worm. You move only by using your own body:
   W / S        stretch / contract   (stretching makes you thinner)
@@ -301,7 +301,7 @@ def play(start_level=0, shot=None):
     pygame.init()
     W, H = 1280, 720
     pygame.display.set_mode((W, H), DOUBLEBUF | OPENGL)
-    pygame.display.set_caption("Soft worm (SOFA)")
+    pygame.display.set_caption("Worm (SOFA)")
     font = pygame.font.SysFont("monospace", 18, bold=True)
     big = pygame.font.SysFont("monospace", 40, bold=True)
     clock = pygame.time.Clock()
