@@ -12,7 +12,7 @@ Get your whole body past the green line.
 
 Run:   ~/venv/bin/python worm.py [level number]
 Tests: ~/venv/bin/python worm.py --verify            (headless: a scripted player finishes every level)
-       ~/venv/bin/python worm.py --shot out.png [level number]
+       ~/venv/bin/python worm.py --shot out.png [level number]     (out.gif records a clip)
 """
 import os
 import sys
@@ -338,6 +338,7 @@ def play(start_level=0, shot=None):
     edges = np.concatenate([w.quads[:, [0, 1]], w.quads[:, [1, 2]], w.quads[:, [2, 3]], w.quads[:, [3, 0]]])
     is_tail, is_head = tri_ix < END_SLICES - 0.4, tri_ix > NX - 1 - END_SLICES + 0.4
     frame = 0
+    gif = []
 
     def draw_arrays(v, n, c=None):
         GL.glEnableClientState(GL.GL_VERTEX_ARRAY)
@@ -471,7 +472,17 @@ def play(start_level=0, shot=None):
              f"tail {'STUCK' if w.tail_sticky() else '-----'}   head {'STUCK' if w.head_sticky() else '-----'}"
              f"   {clock.get_fps():.0f} fps",
              ("!You made it.  R to play again." if last else "!Level done.  Enter for the next one.") if won else ""])
-        if shot and (frame == 900 or won):
+        if shot and shot.endswith(".gif"):       # record the scripted player, 20 frames a second
+            if frame % 3 == 0:
+                from PIL import Image
+                px = GL.glReadPixels(0, 0, W, H, GL.GL_RGB, GL.GL_UNSIGNED_BYTE)
+                im = Image.frombytes("RGB", (W, H), px).transpose(Image.FLIP_TOP_BOTTOM)
+                gif.append(im.resize((W // 2, H // 2)).quantize(64))
+            if frame == 1800 or won:
+                gif[0].save(shot, save_all=True, append_images=gif[1:], duration=50, loop=0)
+                pygame.quit()
+                return
+        elif shot and (frame == 900 or won):
             px = GL.glReadPixels(0, 0, W, H, GL.GL_RGB, GL.GL_UNSIGNED_BYTE)
             pygame.image.save(pygame.image.fromstring(px, (W, H), "RGB", True), shot)
             pygame.quit()
